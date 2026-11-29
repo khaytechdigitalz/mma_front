@@ -1,20 +1,54 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Phone, Mail, MapPin, Send, Clock, Navigation } from "lucide-react";
 import { Container, Section } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Button } from "@/components/ui/Button";
 
+// If your image is in src/assets/contact/map.png, use this import instead
+// of the "/contact/map.png" public path below:
+// import mapFallback from "@/assets/contact/map.png";
+
 const inputClass =
   "border-gray-tertiary/32 h-12 w-full rounded-xl border px-4 text-sm focus:outline-0 focus:border-primary-main focus:ring-2 focus:ring-primary-main/20 transition-all";
 
+const MAP_TIMEOUT_MS = 8000;
+
 export function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+  const mapLoadedRef = useRef(false);
 
   const contactAddress = "1 Iwebo Lane, Ogbe quarters, King square, Benin city, NG";
-  // Encoded URL for Google Maps embedded iframe
-  const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
+  const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     contactAddress
-  )}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+  )}`;
+  const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
+    contactAddress
+  )}&z=14&output=embed`;
+
+  useEffect(() => {
+    // 1. Detect our own CSP blocking the map frame
+    const onViolation = (e: SecurityPolicyViolationEvent) => {
+      const isFrameRule =
+        e.violatedDirective.startsWith("frame-src") ||
+        e.violatedDirective.startsWith("child-src") ||
+        e.violatedDirective.startsWith("default-src");
+      if (isFrameRule && e.blockedURI.includes("google")) {
+        setMapFailed(true);
+      }
+    };
+    document.addEventListener("securitypolicyviolation", onViolation);
+
+    // 2. Timeout fallback if the iframe never loads
+    const timer = setTimeout(() => {
+      if (!mapLoadedRef.current) setMapFailed(true);
+    }, MAP_TIMEOUT_MS);
+
+    return () => {
+      document.removeEventListener("securitypolicyviolation", onViolation);
+      clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <div>
@@ -41,9 +75,7 @@ export function Contact() {
                 icon: MapPin,
                 title: "Visit Us",
                 value: contactAddress,
-                href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                  contactAddress
-                )}`,
+                href: mapsLink,
               },
             ].map(({ icon: Icon, title, value, href }) => (
               <a
@@ -129,7 +161,7 @@ export function Contact() {
               </div>
             </div>
 
-            {/* Embedded Google Map Column */}
+            {/* Map Column */}
             <div className="flex flex-col rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-xs">
               <div className="p-4 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -137,7 +169,7 @@ export function Contact() {
                   <span className="text-gray-primary text-xs font-bold">Our Location</span>
                 </div>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contactAddress)}`}
+                  href={mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-main hover:underline"
@@ -147,18 +179,35 @@ export function Contact() {
                 </a>
               </div>
 
-              {/* Responsive Google Maps Iframe */}
+              {/* Map: live iframe, with image fallback */}
               <div className="relative w-full h-80 lg:h-full min-h-[320px] bg-gray-100">
-                <iframe
-                  title="Office Location Map"
-                  width="100%"
-                  height="100%"
-                  className="border-0 size-full"
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src={mapEmbedUrl}
-                />
+                {mapFailed ? (
+                  <a
+                    href={mapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block size-full"
+                    aria-label="Open our location in Google Maps"
+                  >
+                    <img
+                      src="/images/contact/map.png"
+                      alt={`Map showing ${contactAddress}`}
+                      className="size-full object-cover"
+                    />
+                  </a>
+                ) : (
+                  <iframe
+                    title="Office Location Map"
+                    className="border-0 size-full"
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src={mapEmbedUrl}
+                    onLoad={() => {
+                      mapLoadedRef.current = true;
+                    }}
+                  />
+                )}
               </div>
 
               {/* Working Hours Footer */}

@@ -4,7 +4,6 @@ import { Phone, Mail, MapPin, Send } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
 import {
-  FacebookIcon,
   TwitterIcon,
   InstagramIcon,
   LinkedinIcon,

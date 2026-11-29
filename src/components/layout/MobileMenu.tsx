@@ -5,13 +5,14 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Logo } from "@/components/ui/Logo";
 import { Accordion } from "@/components/ui/Accordion";
 import {
-  FacebookIcon,
   TwitterIcon,
   InstagramIcon,
   LinkedinIcon,
+  TiktokIcon,
+  LekeeLekeeIcon,
 } from "@/components/ui/BrandIcons";
 import { useStore } from "@/store/StoreContext";
-import {apiClient} from "@/lib/axios"; // Adjust to your actual axios instance import path
+import { apiClient } from "@/lib/axios";
 
 interface Category {
   id: number;
@@ -19,6 +20,34 @@ interface Category {
   slug: string;
   icon?: string;
 }
+
+const socialLinks = [
+  {
+    label: "LeKeeLeKee",
+    href: "https://www.lekeelekee.com/u/marketmyartonline",
+    Icon: LekeeLekeeIcon,
+  },
+  {
+    label: "Twitter",
+    href: "https://x.com/marketmyartonli",
+    Icon: TwitterIcon,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/marketmyartonline?lqvp=MTlpeHNqdTZhcTVkYw%3D%3D&utm_source=qr_code&utm_medium=qr_code&utm_campaign=qr_code",
+    Icon: InstagramIcon,
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/market-myart-50a799452/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BxeJ%2FGtgwReyGb8vcjxTMNQ%3D%3D",
+    Icon: LinkedinIcon,
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@user1308614262280?is_from_webapp=1&sender_device=pc",
+    Icon: TiktokIcon,
+  },
+];
 
 export function MobileMenu() {
   const { mobileMenuOpen, setMobileMenuOpen } = useStore();
@@ -33,7 +62,7 @@ export function MobileMenu() {
       const fetchCategories = async () => {
         try {
           setCategoriesLoading(true);
-          const response = await apiClient.get("/front/categories"); // Adjust to your actual categories endpoint
+          const response = await apiClient.get("/front/categories");
           if (response.data?.status && response.data?.data) {
             setCategories(response.data.data);
           } else if (Array.isArray(response.data)) {
@@ -77,7 +106,6 @@ export function MobileMenu() {
                     ["Product Details", "/product-details-1"],
                     ["Wishlist", "/wishlist"],
                     ["Cart", "/cart"],
-                   // ["Compare", "/compare-list"],
                   ].map(([label, href]) => (
                     <li key={href}>
                       <Link onClick={close} to={href} className="text-gray-secondary hover:text-primary-main text-sm">
@@ -97,7 +125,7 @@ export function MobileMenu() {
                     <Link onClick={close} to="/vendor-list" className="text-gray-secondary hover:text-primary-main text-sm">
                       All Vendors
                     </Link>
-                  </li> 
+                  </li>
                 </ul>
               ),
             },
@@ -149,7 +177,6 @@ export function MobileMenu() {
             },
           ]}
         />
- 
 
         <div className="mt-6 rounded-xl border border-gray-300 p-4">
           <Link to="/login" onClick={close}>
@@ -170,11 +197,15 @@ export function MobileMenu() {
         <div className="mt-6">
           <h4 className="text-gray-primary mb-3 text-sm font-bold">Follow us</h4>
           <div className="flex items-center gap-3">
-            {[FacebookIcon, TwitterIcon, InstagramIcon, LinkedinIcon].map((Icon, i) => (
+            {socialLinks.map(({ label, href, Icon }) => (
               <a
-                key={i}
-                href="#"
-                className="text-gray-secondary hover:text-primary-main hover:border-primary-main flex size-9 items-center justify-center rounded-full border border-gray-300"
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+                className="text-gray-secondary hover:text-primary-main hover:border-primary-main flex size-9 items-center justify-center rounded-full border border-gray-300 transition"
               >
                 <Icon className="size-4" />
               </a>

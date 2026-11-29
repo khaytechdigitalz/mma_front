@@ -8,6 +8,8 @@ import {
   TwitterIcon,
   InstagramIcon,
   LinkedinIcon,
+  TiktokIcon,
+  LekeeLekeeIcon
 } from "@/components/ui/BrandIcons";
 
 const shopLinks = [
@@ -17,7 +19,39 @@ const shopLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
-const categoryLinks = [{ label: "Terms & Condition", href: "terms.pdf" }, { label: "Refund & Return Policy", href: "refund.pdf" }, { label: "Acceptable Use Policy", href: "policy.pdf" }];
+const categoryLinks = [
+  { label: "Terms & Condition", href: "terms.pdf" },
+  { label: "Refund & Return Policy", href: "refund.pdf" },
+  { label: "Acceptable Use Policy", href: "policy.pdf" },
+];
+
+const socialLinks = [
+  {
+    label: "LeKeeLeKee",
+    href: "https://www.lekeelekee.com/u/marketmyartonline",
+    Icon: LekeeLekeeIcon,
+  },
+  {
+    label: "Twitter",
+    href: "https://x.com/marketmyartonli",
+    Icon: TwitterIcon,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/marketmyartonline?lqvp=MTlpeHNqdTZhcTVkYw%3D%3D&utm_source=qr_code&utm_medium=qr_code&utm_campaign=qr_code",
+    Icon: InstagramIcon,
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/market-myart-50a799452/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3BxeJ%2FGtgwReyGb8vcjxTMNQ%3D%3D",
+    Icon: LinkedinIcon,
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@user1308614262280?is_from_webapp=1&sender_device=pc",
+    Icon: TiktokIcon,
+  }
+];
 
 export function Footer() {
   return (
@@ -74,11 +108,14 @@ export function Footer() {
                 className="mb-5 h-6 w-auto object-contain"
               />
               <div className="flex items-center gap-3">
-                {[FacebookIcon, TwitterIcon, InstagramIcon, LinkedinIcon].map((Icon, i) => (
+                {socialLinks.map(({ label, href, Icon }) => (
                   <a
-                    key={i}
-                    href="#"
-                    className="text-gray-primary hover:text-primary-main hover:border-primary-main flex size-9 items-center justify-center rounded-full border border-gray-300 bg-white"
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="text-gray-primary hover:text-primary-main hover:border-primary-main flex size-9 items-center justify-center rounded-full border border-gray-300 bg-white transition"
                   >
                     <Icon className="size-4" />
                   </a>

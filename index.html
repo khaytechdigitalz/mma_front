@@ -19,10 +19,10 @@
       set at build/deploy time - tighten these to your real API host once
       you know it. Tuned for the production build; if `npm run dev`'s HMR
       client complains, relax script-src for local development only.
-    --> 
+    -->  
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; connect-src 'self' https: http: ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; connect-src 'self' https: http: ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; http://localhost:8000 https://api.marketmyartonline.com/;"
     />
   </head>
   <body>

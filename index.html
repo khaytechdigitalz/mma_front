@@ -20,10 +20,19 @@
       you know it. Tuned for the production build; if `npm run dev`'s HMR
       client complains, relax script-src for local development only.
     -->  
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; font-src 'self' data:; connect-src 'self' https: http: ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; http://localhost:8000 https://api.marketmyartonline.com/;"
-    />
+  
+<meta
+  http-equiv="Content-Security-Policy"
+  content="
+    default-src 'self';
+    connect-src 'self' https://api.marketmyartonline.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com data:;
+    img-src 'self' data: blob: https:;
+    script-src 'self' 'unsafe-inline';
+  "
+/>
+
   </head>
   <body>
     <div id="root"></div>

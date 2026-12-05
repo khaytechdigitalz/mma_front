@@ -103,7 +103,6 @@ export function MobileMenu() {
               content: (
                 <ul className="space-y-3">
                   {[
-                    ["Product Details", "/product-details-1"],
                     ["Wishlist", "/wishlist"],
                     ["Cart", "/cart"],
                   ].map(([label, href]) => (

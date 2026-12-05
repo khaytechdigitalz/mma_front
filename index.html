@@ -21,8 +21,8 @@
       client complains, relax script-src for local development only.
     -->  
   
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.marketmyartonline.com; img-src 'self' data: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';" />
-
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.marketmyartonline.com https: wss:; img-src 'self' data: blob: https:; font-src 'self' data: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:;"
+    />
   </head>
   <body>
     <div id="root"></div>

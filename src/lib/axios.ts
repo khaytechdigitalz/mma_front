@@ -1,8 +1,8 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { getAuthToken, clearAuthToken, isAuthenticated } from '@/lib/auth';
 
-const API_BASE_URL = import.meta.env.NEXT_PUBLIC_API_BASE_URL as string;
-
+//const API_BASE_URL = import.meta.env.NEXT_PUBLIC_API_BASE_URL as string;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 // Get or create a persistent guest token in localStorage (used for guest
 // cart/wishlist continuity before login - not a substitute for auth).
 let guestToken = localStorage.getItem('guest_token');

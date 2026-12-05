@@ -1,36 +1,75 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { getAuthToken, clearAuthToken, isAuthenticated } from '@/lib/auth';
+import axios, {
+  type AxiosError,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 
-//const API_BASE_URL = import.meta.env.NEXT_PUBLIC_API_BASE_URL as string;
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-// Get or create a persistent guest token in localStorage (used for guest
-// cart/wishlist continuity before login - not a substitute for auth).
-let guestToken = localStorage.getItem('guest_token');
-if (!guestToken) {
-  guestToken = crypto.randomUUID();
-  localStorage.setItem('guest_token', guestToken);
+import {
+  getAuthToken,
+  clearAuthToken,
+  isAuthenticated,
+} from '@/lib/auth';
+
+// Vite environment variable
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL as string;
+
+if (!API_BASE_URL) {
+  throw new Error('VITE_API_BASE_URL is not configured');
 }
 
+// Get or create a persistent guest token
+const getGuestToken = (): string => {
+  let guestToken = localStorage.getItem('guest_token');
+
+  if (!guestToken) {
+    guestToken = crypto.randomUUID();
+    localStorage.setItem('guest_token', guestToken);
+  }
+
+  return guestToken;
+};
+
+// Create Axios instance
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'X-Guest-Token': guestToken,
+    Accept: 'application/json',
   },
   timeout: 2000000,
+  withCredentials: false,
 });
 
-// Request Interceptor: Attach Auth Bearer Token
-// Only ever attached to this one apiClient instance (not the global axios
-// object), so the token is never sent to any third-party host this app
-// might call for something unrelated (e.g. an image or map SDK).
+// Request Interceptor: Attach Auth and Guest Tokens
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = getAuthToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const requestURL = new URL(
+      apiClient.getUri(config),
+      window.location.origin,
+    );
+
+    const allowedURL = new URL(
+      API_BASE_URL,
+      window.location.origin,
+    );
+
+    // Prevent sending tokens to unauthorized domains
+    if (requestURL.origin !== allowedURL.origin) {
+      throw new Error('Unauthorized API origin');
     }
+
+    const token = getAuthToken();
+    const guestToken = getGuestToken();
+
+    config.headers.set('X-Guest-Token', guestToken);
+
+    if (token) {
+      config.headers.set(
+        'Authorization',
+        `Bearer ${token}`,
+      );
+    } else {
+      config.headers.delete('Authorization');
+    }
+
     return config;
   },
   (error: AxiosError) => Promise.reject(error),
@@ -39,24 +78,43 @@ apiClient.interceptors.request.use(
 // Response Interceptor: Global Error & Auth Handling
 apiClient.interceptors.response.use(
   (response) => response,
+
   (error: AxiosError) => {
-    if (error.response) {
-      const status = error.response.status;
+    // Handle network or possible CORS errors
+    if (!error.response) {
+      console.error('API Network or CORS Error:', {
+        message: error.message,
+        code: error.code,
+        baseURL: error.config?.baseURL,
+        endpoint: error.config?.url,
+      });
 
-      if (status === 401) {
-        // Only treat this as "your session expired" (and bounce to login) if
-        // we actually had a token - a 401 on a public/guest endpoint isn't a
-        // logout event.
-        const hadToken = isAuthenticated();
-        clearAuthToken();
-        if (hadToken && typeof window !== 'undefined' && window.location.pathname !== '/login') {
-          window.location.href = `/login?expired=1&from=${encodeURIComponent(window.location.pathname)}`;
-        }
-      }
+      return Promise.reject(error);
+    }
 
-      if (status === 403) {
-        console.warn('Access denied: You do not have the required permissions.');
+    const status = error.response.status;
+
+    if (status === 401) {
+      const hadToken = isAuthenticated();
+
+      clearAuthToken();
+
+      if (
+        hadToken &&
+        typeof window !== 'undefined' &&
+        window.location.pathname !== '/login'
+      ) {
+        window.location.href =
+          `/login?expired=1&from=${encodeURIComponent(
+            window.location.pathname,
+          )}`;
       }
+    }
+
+    if (status === 403) {
+      console.warn(
+        'Access denied: You do not have the required permissions.',
+      );
     }
 
     return Promise.reject(error);

@@ -5,24 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MMA – Multi-Vendor Ecommerce Marketplace</title>
-    <meta name="description" content="Art and culture, delivered to your door." />
-    <!--
-      Content-Security-Policy: defense-in-depth against XSS. The single
-      biggest practical risk to the auth token (see src/lib/auth.ts) is an
-      injected/inline script reading it out of localStorage - script-src
-      'self' blocks that class of attack outright (no inline scripts, no
-      eval, nothing loaded from a third-party host). style-src allows
-      'unsafe-inline' because this app (Tailwind + inline `style` props)
-      relies on inline styles, which is a far lower-severity vector than
-      inline scripts. img/font/connect are left open on scheme rather than
-      exact host because this project's API/storage domain is an env var
-      set at build/deploy time - tighten these to your real API host once
-      you know it. Tuned for the production build; if `npm run dev`'s HMR
-      client complains, relax script-src for local development only.
-    -->  
-  
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.marketmyartonline.com https: wss:; img-src 'self' data: blob: https:; font-src 'self' data: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:;"
-    />
+    <meta name="description" content="Art and culture, delivered to your door." /> 
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.marketmyartonline.com https: wss:; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https:; style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https:;"/>
   </head>
   <body>
     <div id="root"></div>
